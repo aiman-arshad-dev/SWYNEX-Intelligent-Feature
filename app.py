@@ -1,7 +1,9 @@
+ 
 import os
 import streamlit as st
 from google import genai
 
+# App configuration
 st.set_page_config(
     page_title="Sentiment Analyzer",
     page_icon="😊"
@@ -13,8 +15,9 @@ st.write(
 )
 
 MAX_CHARS = 2000
-MODEL_NAME = "gemini-3.8-flash"
+MODEL_NAME = "gemini-2.5-flash"
 
+# Get API key from Streamlit Secrets or environment
 try:
     api_key = st.secrets.get("API_KEY") or os.getenv("API_KEY")
 except Exception:
@@ -22,6 +25,7 @@ except Exception:
 
 
 def analyze(text):
+
     if not api_key:
         return "Error: API key missing hai."
 
@@ -57,19 +61,20 @@ def analyze(text):
         return result.strip()
 
     except Exception as e:
-        return (
-            f"Error: API call fail hui ({type(e).__name__}). "
-            "Dobara try karo."
-        )
+        st.exception(e)
+        return f"Error: {type(e).__name__}: {str(e)}"
 
 
+# User input
 user_text = st.text_area(
     "Apna text yahan likho",
     height=150,
     max_chars=MAX_CHARS
 )
 
+# Analyze button
 if st.button("Analyze"):
+
     with st.spinner("Soch raha hun..."):
         result = analyze(user_text)
 
